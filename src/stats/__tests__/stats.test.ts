@@ -313,5 +313,10 @@ describe('determinism', () => {
     expect(topByTime.games[0].name).toBe('Alpha');
     expect(topByTime.games[0].minutes).toBe(300);
     expect(best.game.name).toBe('Alpha');
+    expect(best.minutes).toBe(300);
+    expect(best.tied?.map((g) => ({ name: g.game.name, minutes: g.minutes }))).toEqual([
+      { name: 'Alpha', minutes: 300 },
+      { name: 'Beta', minutes: 60 },
+    ]);
   });
 });

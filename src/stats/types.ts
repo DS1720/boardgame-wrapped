@@ -203,8 +203,9 @@ export type Stat =
       game: GameRef;
       ratio: number;
       plays: number;
+      minutes?: number;
       /** All qualifying games tied at the highest rounded win percentage, in rank order. */
-      tied?: Array<{ game: GameRef; ratio: number; plays: number }>;
+      tied?: Array<{ game: GameRef; ratio: number; plays: number; minutes?: number }>;
     })
   | (StatBase & { id: 'worstGame'; game: GameRef; ratio: number; plays: number })
   | (StatBase & { id: 'longestWinStreak'; length: number })

@@ -63,6 +63,7 @@ export const bestGame = (ctx: StatContext): Stat | null => {
       game: gameRefOf(ctx.playerPlays.find((p) => p.gameId === g.gameId)!),
       ratio: g.wins / g.plays,
       plays: g.plays,
+      minutes: g.minutes,
     }));
   const play = ctx.playerPlays.find((p) => p.gameId === top.gameId)!;
   return {
@@ -71,6 +72,7 @@ export const bestGame = (ctx: StatContext): Stat | null => {
     game: gameRefOf(play),
     ratio: top.wins / top.plays,
     plays: top.plays,
+    minutes: top.minutes,
     ...(tied.length > 1 ? { tied } : {}),
   };
 };
