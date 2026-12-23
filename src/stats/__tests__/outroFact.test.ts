@@ -35,7 +35,7 @@ const WHERE: Stat = { id: 'topLocation', core: true, name: 'Home', nights: 40 };
 
 describe('outroFactFor', () => {
   it('prefers hours, the one unit the three numbers do not use', () => {
-    expect(outroFactFor(statsWith([TOTALS, TIME, PEOPLE, RATE, WHERE]))?.line).toBe('114 h at the table');
+    expect(outroFactFor(statsWith([TOTALS, TIME, PEOPLE, RATE, WHERE]))?.line).toBe('114h at the table');
   });
 
   it('falls back to people when there are no hours', () => {

@@ -45,7 +45,10 @@ export const outroFactFor = (stats: WrappedStats | null): OutroFact | null => {
   if (!stats) return null;
 
   const time = find(stats, 'timePlayed');
-  if (time) return { line: `${formatDuration(time.minutes)} at the table`, quantity: 'hours' };
+  if (time) {
+    const duration = formatDuration(time.minutes).replace(/ h$/, 'h');
+    return { line: `${duration} at the table`, quantity: 'hours' };
+  }
 
   const people = find(stats, 'coPlayerCount');
   if (people) {

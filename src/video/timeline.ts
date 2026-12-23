@@ -330,7 +330,7 @@ export const PAIRED_LEAD_INS: Partial<
     after: 'coPlayerCount',
     line: 'But one of them was at the table more than anyone…',
   },
-  // "114 h at the table", then this. The line only works with that number
+  // "114h at the table", then this. The line only works with that number
   // still on screen behind it, which is what makes it a paired one.
   topFiveByTime: {
     after: 'timePlayed',

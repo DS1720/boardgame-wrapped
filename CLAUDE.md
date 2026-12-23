@@ -879,7 +879,7 @@ two unrelated facts rather than the same year counted two ways.
   of each other across every height these five rows can take — closer than the
   ~180px the reserved version was out by. The play-count list is still
   bottom-anchored like every other slide.
-- **It is a linked pair with `timePlayed`.** "114 h at the table", then *"And
+- **It is a linked pair with `timePlayed`.** "114h at the table", then *"And
   this is where it went…"*. The bridging line only works with that number still
   on screen behind it, so `LINKED_PAIRS` keeps the two adjacent and
   `PAIRED_LEAD_INS` supplies the line. There is also a plain `LEAD_INS` entry

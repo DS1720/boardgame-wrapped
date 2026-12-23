@@ -560,12 +560,15 @@ export const OutroSlide: React.FC<SlideProps> = ({ stats }) => {
     topByTime?.id === 'topFiveByTime'
       ? topByTime.games.slice(0, 6).map((g) => ({
           ...g,
-          detail: formatHoursMinutes(g.minutes),
+          detailLines: [
+            formatHoursMinutes(g.minutes),
+            `${formatNumber(g.plays)} ${g.plays === 1 ? 'play' : 'plays'}`,
+          ],
         }))
       : topFive?.id === 'topFive'
         ? topFive.games.slice(0, 6).map((g) => ({
             ...g,
-            detail: `${formatNumber(g.plays)}×`,
+            detailLines: [`${formatNumber(g.plays)} ${g.plays === 1 ? 'play' : 'plays'}`],
           }))
         : [];
   const totals = stats.stats.find((s) => s.id === 'totalPlays');
@@ -652,9 +655,22 @@ export const OutroSlide: React.FC<SlideProps> = ({ stats }) => {
                     >
                       {game.name}
                     </span>
-                    <span style={{ ...utilityFont, fontSize: caption, color: color.accent }}>
-                      {game.detail}
-                    </span>
+                    {game.detailLines.map((line, index) => (
+                      <span
+                        key={line}
+                        style={{
+                          ...utilityFont,
+                          fontSize: caption,
+                          color: color.inkMuted,
+                          textTransform:
+                            topByTime?.id === 'topFiveByTime' && index === 0
+                              ? 'none'
+                              : utilityFont.textTransform,
+                        }}
+                      >
+                        {line}
+                      </span>
+                    ))}
                   </div>
                 </div>
               ))}

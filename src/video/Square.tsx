@@ -301,10 +301,10 @@ const SquareInner: React.FC<{ stats: WrappedStats }> = ({ stats }) => {
                     fontSize: SQUARE_TYPE.gameCount,
                     lineHeight: 1,
                     marginTop: SQUARE_GAPS.tileCount - SQUARE_GAPS.tile,
-                    color: theme.color.accent,
+                    color: theme.color.inkMuted,
                   }}
                 >
-                  {formatNumber(game.plays)}×
+                  {formatNumber(game.plays)} {game.plays === 1 ? 'play' : 'plays'}
                 </span>
               </div>
             ))}

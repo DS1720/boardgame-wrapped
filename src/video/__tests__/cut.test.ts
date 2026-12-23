@@ -328,7 +328,7 @@ describe('the default selection', () => {
 
 describe('the time pair', () => {
   /*
-    "114 h at the table", then where it went. The bridging line only works with
+    "114h at the table", then where it went. The bridging line only works with
     that number still on screen behind it, which is what makes the two one
     thought rather than two lists — and what `LINKED_PAIRS` is for.
   */
