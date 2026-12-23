@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dataset } from '@/shared/types';
 import { estimateRemainingSeconds, formatEta, type BggManifest } from '@/shared/bgg';
+import { BGG_MANIFEST_UPDATED_EVENT } from '../state/useBggIndex';
 
 /**
  * BGG credit prefetch, driven from the UI but executed by the render service.
@@ -17,6 +18,7 @@ import { estimateRemainingSeconds, formatEta, type BggManifest } from '@/shared/
 /** Proxied to the render service on :4000 by the dev server. */
 const API = '/api';
 const POLL_MS = 400;
+const MANIFEST_RETRY_MS = 2000;
 
 interface Progress {
   done: number;
@@ -46,6 +48,7 @@ export const BggPrefetch: React.FC<{ dataset: Dataset }> = ({ dataset }) => {
   const [offline, setOffline] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
+  const manifestRetryTimer = useRef<number | null>(null);
   /*
     When the run started, for the estimate. A ref rather than state: it is read
     on every poll and never itself a reason to re-render.
@@ -56,21 +59,41 @@ export const BggPrefetch: React.FC<{ dataset: Dataset }> = ({ dataset }) => {
   // Only games matched to BGG can be looked up, and an id can be shared.
   const fetchable = new Set(games.filter((g) => g.bggId > 0).map((g) => g.bggId));
 
-  const loadManifest = useCallback(async () => {
+  const loadManifest = useCallback(async (): Promise<boolean> => {
     try {
       const res = await fetch(`${API}/bgg/manifest`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setManifest((await res.json()) as BggManifest);
       setOffline(false);
+      window.dispatchEvent(new Event(BGG_MANIFEST_UPDATED_EVENT));
+      return true;
     } catch {
       setOffline(true);
+      return false;
     }
   }, []);
 
   useEffect(() => {
-    void loadManifest();
+    let cancelled = false;
+    const checkManifest = async () => {
+      const available = await loadManifest();
+      if (available && manifestRetryTimer.current !== null) {
+        window.clearInterval(manifestRetryTimer.current);
+        manifestRetryTimer.current = null;
+      }
+      return available;
+    };
+
+    void checkManifest().then((available) => {
+      if (!available && !cancelled && manifestRetryTimer.current === null) {
+        manifestRetryTimer.current = window.setInterval(() => void checkManifest(), MANIFEST_RETRY_MS);
+      }
+    });
+
     return () => {
+      cancelled = true;
       if (timer.current) window.clearInterval(timer.current);
+      if (manifestRetryTimer.current !== null) window.clearInterval(manifestRetryTimer.current);
     };
   }, [loadManifest]);
 
