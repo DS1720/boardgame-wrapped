@@ -436,8 +436,8 @@ export const timePlayed = (ctx: StatContext): Stat | null => {
   };
 };
 
-/** How many games the time countdown shows. */
-const TOP_GAMES_BY_TIME = 5;
+/** How many games the time stat carries (the outro's 3x2 grid needs six; the countdown slices to five). */
+const TOP_GAMES_BY_TIME = 6;
 
 /**
  * The five games the most time went into.

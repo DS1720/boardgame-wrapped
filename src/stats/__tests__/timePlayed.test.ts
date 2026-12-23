@@ -195,13 +195,13 @@ describe('topFiveByTime', () => {
     expect(stat.games[1].plays).toBe(3);
   });
 
-  it('shows five at most', () => {
+  it('shows six at most', () => {
     const minutes = [10, 20, 30, 40, 50, 60, 70];
     const stat = topFiveByTime(contextWith(minutes, [1, 2, 3, 4, 5, 6, 7]));
     if (stat?.id !== 'topFiveByTime') return;
-    expect(stat.games).toHaveLength(5);
-    // The longest first, and the two shortest games left off.
-    expect(stat.games.map((g) => g.minutes)).toEqual([70, 60, 50, 40, 30]);
+    expect(stat.games).toHaveLength(6);
+    // The longest first, and the shortest game left off.
+    expect(stat.games.map((g) => g.minutes)).toEqual([70, 60, 50, 40, 30, 20]);
   });
 
   // A top five of one game is the time slide's own `topGame` again, at greater

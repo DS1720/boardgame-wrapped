@@ -537,6 +537,15 @@ export const TopLocationSlide: React.FC<SlideProps> = ({ stat }) => {
  * whose year it is, the range, and the five games — and it holds still for two
  * and a half bars so there is time to take it.
  */
+const formatHoursMinutes = (totalMinutes: number): string => {
+  const rounded = Math.round(totalMinutes);
+  const h = Math.floor(rounded / 60);
+  const m = rounded % 60;
+  if (h === 0) return `${m}m`;
+  if (m === 0) return `${h}h`;
+  return `${h}h${m}m`;
+};
+
 export const OutroSlide: React.FC<SlideProps> = ({ stats }) => {
   const manifest = useBoxArtManifest();
   const { color } = useTheme();
@@ -545,9 +554,20 @@ export const OutroSlide: React.FC<SlideProps> = ({ stats }) => {
   const displayFont = useFont('display');
   const { caption, body, display } = useTypeScale();
 
+  const topByTime = stats.stats.find((s) => s.id === 'topFiveByTime');
   const topFive = stats.stats.find((s) => s.id === 'topFive');
-  // Six, so the grid below fills 3x2 without a hole in the bottom row.
-  const games = topFive?.id === 'topFive' ? topFive.games.slice(0, 6) : [];
+  const games =
+    topByTime?.id === 'topFiveByTime'
+      ? topByTime.games.slice(0, 6).map((g) => ({
+          ...g,
+          detail: formatHoursMinutes(g.minutes),
+        }))
+      : topFive?.id === 'topFive'
+        ? topFive.games.slice(0, 6).map((g) => ({
+            ...g,
+            detail: `${formatNumber(g.plays)}×`,
+          }))
+        : [];
   const totals = stats.stats.find((s) => s.id === 'totalPlays');
   // Null when nothing about this year was distinctive enough to claim.
   const fact = outroFactFor(stats);
@@ -606,7 +626,8 @@ export const OutroSlide: React.FC<SlideProps> = ({ stats }) => {
               // Three across, two down. Six covers fill it exactly, so the
               // bottom row is never a ragged pair.
               gridTemplateColumns: 'repeat(3, 1fr)',
-              gap: 18,
+              columnGap: 18,
+              rowGap: 36,
               width: '100%',
             }}
           >
@@ -614,25 +635,27 @@ export const OutroSlide: React.FC<SlideProps> = ({ stats }) => {
               {games.map((game) => (
                 <div key={game.gameId} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <BoxArt entry={boxArtFor(manifest, game.gameId)} name={game.name} width={248} height={248} />
-                  <span
-                    style={{
-                      ...bodyFont,
-                      fontSize: caption,
-                      color: color.ink,
-                      lineHeight: 1.2,
-                      // A screenshot has to stand alone, so the grid names its
-                      // games rather than relying on the cover being recognized.
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    {game.name}
-                  </span>
-                  <span style={{ ...utilityFont, fontSize: caption, color: color.accent }}>
-                    {formatNumber(game.plays)}×
-                  </span>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                    <span
+                      style={{
+                        ...bodyFont,
+                        fontSize: caption,
+                        color: color.ink,
+                        lineHeight: 1.2,
+                        // A screenshot has to stand alone, so the grid names its
+                        // games rather than relying on the cover being recognized.
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {game.name}
+                    </span>
+                    <span style={{ ...utilityFont, fontSize: caption, color: color.accent }}>
+                      {game.detail}
+                    </span>
+                  </div>
                 </div>
               ))}
             </Stagger>
