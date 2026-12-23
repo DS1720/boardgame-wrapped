@@ -3,6 +3,7 @@ import { playsInRange } from '@/ingest/select';
 import type { BggIndex } from '@/shared/bgg';
 
 export type PlayerNameResolver = (playerId: number, actual: string) => string;
+export type PlayTimeResolver = (gameId: number, estimatedMinutes: number | null) => number | null;
 
 export interface StatContext {
   playerId: number;
@@ -34,8 +35,15 @@ export const buildContext = (
   range: DateRange,
   bgg: BggIndex = new Map(),
   displayNameOf: PlayerNameResolver = (_id, actual) => actual,
+  playTimeOf?: PlayTimeResolver,
 ): StatContext => {
-  const allPlays = playsInRange(dataset.plays, range);
+  const rawAllPlays = playsInRange(dataset.plays, range);
+  const allPlays = playTimeOf
+    ? rawAllPlays.map((p) => {
+        const nextMinutes = playTimeOf(p.gameId, p.estimatedMinutes);
+        return nextMinutes === p.estimatedMinutes ? p : { ...p, estimatedMinutes: nextMinutes };
+      })
+    : rawAllPlays;
   const playerPlays = allPlays.filter((p) =>
     p.participants.some((x) => x.playerId === playerId),
   );

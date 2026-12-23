@@ -10,6 +10,7 @@ import {
   type SlideBarOverrides,
 } from '@/video/timeline';
 import { parsePlayerNames, type PlayerNameOverrides } from './playerNames';
+import { parseGamePlayTimes, type GamePlayTimeOverrides } from './gamePlayTimes';
 
 /**
  * Everything the app should still know after a reload.
@@ -68,6 +69,7 @@ export interface Session {
    * clearing the field restores the export's name rather than storing a blank.
    */
   playerNames: PlayerNameOverrides;
+  gamePlayTimes: GamePlayTimeOverrides;
   trackId: string | null;
   boxArtMode: boolean;
 }
@@ -83,6 +85,7 @@ export const defaultSession = (): Session => ({
   bars: {},
   lengthMultiplier: DEFAULT_LENGTH_MULTIPLIER,
   playerNames: {},
+  gamePlayTimes: {},
   trackId: null,
   boxArtMode: false,
 });
@@ -135,6 +138,7 @@ export const parseSession = (raw: unknown): Session => {
     bars: parseBarOverrides(value.bars),
     lengthMultiplier: parseLengthMultiplier(value.lengthMultiplier),
     playerNames: parsePlayerNames(value.playerNames),
+    gamePlayTimes: parseGamePlayTimes(value.gamePlayTimes),
     trackId: typeof value.trackId === 'string' ? value.trackId : null,
     boxArtMode: typeof value.boxArtMode === 'boolean' ? value.boxArtMode : false,
   };

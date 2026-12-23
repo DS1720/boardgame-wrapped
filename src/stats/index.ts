@@ -1,6 +1,6 @@
 import type { Dataset, DateRange } from '@/shared/types';
 import type { BggIndex } from '@/shared/bgg';
-import { buildContext, type PlayerNameResolver, type StatContext } from './context';
+import { buildContext, type PlayerNameResolver, type PlayTimeResolver, type StatContext } from './context';
 import type { SlideId, Stat, WrappedStats } from './types';
 import * as core from './modules/core';
 import * as optional from './modules/optional';
@@ -22,6 +22,7 @@ export interface BuildWrappedStatsOptions {
    * raw export name.
    */
   displayNameOf?: PlayerNameResolver | null;
+  playTimeOf?: PlayTimeResolver | null;
   bgg?: BggIndex | null;
 }
 
@@ -104,7 +105,14 @@ export const buildWrappedStats = (
   const displayNameOf: PlayerNameResolver = (id, actual) =>
     id === playerId && selectedName ? selectedName : resolveName(id, actual);
 
-  const ctx = buildContext(dataset, playerId, range, bgg ?? new Map(), displayNameOf);
+  const ctx = buildContext(
+    dataset,
+    playerId,
+    range,
+    bgg ?? new Map(),
+    displayNameOf,
+    options?.playTimeOf ?? undefined,
+  );
   const on = new Set(enabled);
 
   const stats: Stat[] = [];

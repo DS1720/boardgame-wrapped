@@ -269,4 +269,49 @@ describe('determinism', () => {
     expect(stat.game.name).toBe('Heavy Euro');
     expect(stat.tied?.map((g) => g.game.name)).toEqual(['Heavy Euro', 'Quick Filler']);
   });
+
+  it('applies playTimeOf overrides to timePlayed, topFiveByTime, and bestGame tie-breaking', () => {
+    const raw = smallExport();
+    raw.games = [
+      game(1, 'Alpha', { minPlayTime: 10, maxPlayTime: 10 }),
+      game(2, 'Beta', { minPlayTime: 20, maxPlayTime: 20 }),
+    ];
+    raw.plays = [
+      ...Array.from({ length: 3 }, (_, i) =>
+        play(`2026-01-0${i + 1} 20:00:00`, 1, [
+          score(1, { winner: true }),
+          score(2, { winner: false }),
+        ]),
+      ),
+      ...Array.from({ length: 3 }, (_, i) =>
+        play(`2026-02-0${i + 1} 20:00:00`, 2, [
+          score(1, { winner: true }),
+          score(2, { winner: false }),
+        ]),
+      ),
+    ];
+
+    const stats = buildWrappedStats(
+      buildDataset(raw),
+      1,
+      range2026,
+      ['timePlayed', 'topFiveByTime', 'bestGame'],
+      {
+        playTimeOf: (id, est) => (id === 1 ? 100 : est),
+      },
+    ).stats;
+
+    const time = stats.find((s) => s.id === 'timePlayed');
+    const topByTime = stats.find((s) => s.id === 'topFiveByTime');
+    const best = stats.find((s) => s.id === 'bestGame');
+    expect(time?.id).toBe('timePlayed');
+    expect(topByTime?.id).toBe('topFiveByTime');
+    expect(best?.id).toBe('bestGame');
+    if (time?.id !== 'timePlayed' || topByTime?.id !== 'topFiveByTime' || best?.id !== 'bestGame') return;
+
+    expect(time.minutes).toBe(3 * 100 + 3 * 20);
+    expect(topByTime.games[0].name).toBe('Alpha');
+    expect(topByTime.games[0].minutes).toBe(300);
+    expect(best.game.name).toBe('Alpha');
+  });
 });

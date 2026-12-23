@@ -4,6 +4,7 @@ import { BatchPanel } from './components/BatchPanel';
 import { BggPrefetch } from './components/BggPrefetch';
 import { BoxArtPrefetch } from './components/BoxArtPrefetch';
 import { DropZone } from './components/DropZone';
+import { GameTimesPanel } from './components/GameTimesPanel';
 import { PlayerPicker } from './components/PlayerPicker';
 import { Preview } from './components/Preview';
 import { RenderPanel } from './components/RenderPanel';
@@ -15,6 +16,7 @@ import { useDataset } from './state/useDataset';
 import { useBggIndex } from './state/useBggIndex';
 import { useSession } from './state/useSession';
 import { displayNameFor, setPlayerName } from './state/playerNames';
+import { playTimeFor, setGamePlayTime } from './state/gamePlayTimes';
 import { useAppFonts, useThemeSelection } from './state/useThemeSelection';
 import { allTimeRange, playersInPlays, playsInRange } from '@/ingest/select';
 import { buildWrappedStats, MODULES } from '@/stats/index';
@@ -64,6 +66,7 @@ export const App: React.FC = () => {
   const bars = session.bars;
   const lengthMultiplier = session.lengthMultiplier;
   const playerNames = session.playerNames;
+  const gamePlayTimes = session.gamePlayTimes;
 
   // The stored range is two ISO days; a DateRange needs real Dates.
   const range: DateRange | null = useMemo(() => {
@@ -93,6 +96,12 @@ export const App: React.FC = () => {
   const renamePlayer = useCallback(
     (id: number, name: string) => patch({ playerNames: setPlayerName(playerNames, id, name) }),
     [patch, playerNames],
+  );
+
+  const updateGamePlayTime = useCallback(
+    (id: number, minutes: number | null) =>
+      patch({ gamePlayTimes: setGamePlayTime(gamePlayTimes, id, minutes) }),
+    [patch, gamePlayTimes],
   );
 
   const activeRange = useMemo(() => {
@@ -133,10 +142,11 @@ export const App: React.FC = () => {
         // or the filename with a trailing space on it. Passing the resolver
         // lets slides that name other players use their aliases too.
         displayNameOf: (id, actual) => displayNameFor(playerNames, id, actual),
+        playTimeOf: (id, estimated) => playTimeFor(gamePlayTimes, id, estimated),
         bgg,
       },
     );
-  }, [dataset, namedRange, playerId, playerNames, bgg]);
+  }, [dataset, namedRange, playerId, playerNames, gamePlayTimes, bgg]);
 
   const cut = useMemo(() => buildCut(slides), [slides]);
 
@@ -292,6 +302,12 @@ export const App: React.FC = () => {
             onAll={allAvailable}
           />
 
+          <GameTimesPanel
+            dataset={dataset}
+            overrides={gamePlayTimes}
+            onChange={updateGamePlayTime}
+          />
+
           <AudioPicker
             videoDurationInFrames={timeline.durationInFrames}
             fps={VIDEO.fps}
@@ -329,6 +345,7 @@ export const App: React.FC = () => {
             dataset={dataset}
             players={players}
             names={playerNames}
+            gamePlayTimes={gamePlayTimes}
             range={activeRange}
             theme={themeSelection.theme}
             track={track}

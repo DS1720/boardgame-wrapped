@@ -8,6 +8,7 @@ import { themeForPlayer } from '@/theme/generate';
 import type { Theme } from '@/theme/types';
 import type { SlideBarOverrides, TimelineSlideId } from '@/video/timeline';
 import { displayNameFor, isRenamed, overrideFor, type PlayerNameOverrides } from '../state/playerNames';
+import { playTimeFor, type GamePlayTimeOverrides } from '../state/gamePlayTimes';
 
 /**
  * Batch render: every selected player, one shared range, one button.
@@ -68,6 +69,7 @@ interface Props {
   lengthMultiplier: number;
   /** Names typed by hand in the player picker. Sparse. */
   names: PlayerNameOverrides;
+  gamePlayTimes: GamePlayTimeOverrides;
   /**
    * BGG credits. Passed through rather than fetched here so a batch and the
    * preview cannot disagree about which slides a player has.
@@ -85,6 +87,7 @@ export const BatchPanel: React.FC<Props> = ({
   bars,
   lengthMultiplier,
   names,
+  gamePlayTimes,
   bgg,
 }) => {
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -137,6 +140,7 @@ export const BatchPanel: React.FC<Props> = ({
             // rather than beside them because every visible player name in a
             // rendered video should match the player picker.
             displayNameOf: (id, actual) => displayNameFor(names, id, actual),
+            playTimeOf: (id, estimated) => playTimeFor(gamePlayTimes, id, estimated),
             bgg,
           },
         ),
