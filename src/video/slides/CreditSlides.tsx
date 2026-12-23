@@ -56,13 +56,16 @@ const spread = (entry: CreditEntry): string =>
 const topNHeadline = (entries: CreditEntry[], noun: string): string =>
   `Top ${entries.length} ${noun}`;
 
-const rowsOf = (entries: CreditEntry[], detail: boolean): CountdownRow[] =>
+const rowsOf = (entries: CreditEntry[], unit: 'plays' | 'games' = 'plays'): CountdownRow[] =>
   entries.map((entry) => ({
     key: entry.name,
     gameId: entry.topGame.gameId,
     name: entry.name,
-    value: formatNumber(entry.plays),
-    ...(detail ? { detail: spread(entry) } : {}),
+    value: formatNumber(unit === 'games' ? entry.games : entry.plays),
+    detail:
+      unit === 'games'
+        ? `${entry.plays} ${entry.plays === 1 ? 'play' : 'plays'}`
+        : spread(entry),
   }));
 
 export const TopThemesSlide: React.FC<SlideProps> = ({ stat }) => {
@@ -71,7 +74,7 @@ export const TopThemesSlide: React.FC<SlideProps> = ({ stat }) => {
     <CountdownList
       eyebrow="What your year was about"
       headline={topNHeadline(stat.entries, 'themes')}
-      rows={rowsOf(stat.entries, true)}
+      rows={rowsOf(stat.entries, 'plays')}
     />
   );
 };
@@ -82,7 +85,7 @@ export const TopMechanicsSlide: React.FC<SlideProps> = ({ stat }) => {
     <CountdownList
       eyebrow="How you like to play"
       headline={topNHeadline(stat.entries, 'mechanics')}
-      rows={rowsOf(stat.entries, true)}
+      rows={rowsOf(stat.entries, 'plays')}
     />
   );
 };
@@ -93,7 +96,7 @@ export const TopDesignersSlide: React.FC<SlideProps> = ({ stat }) => {
     <CountdownList
       eyebrow="Who designed your year"
       headline={topNHeadline(stat.entries, 'designers')}
-      rows={rowsOf(stat.entries, true)}
+      rows={rowsOf(stat.entries, 'games')}
     />
   );
 };
@@ -104,7 +107,7 @@ export const TopArtistsSlide: React.FC<SlideProps> = ({ stat }) => {
     <CountdownList
       eyebrow="Who you were looking at"
       headline={topNHeadline(stat.entries, 'artists')}
-      rows={rowsOf(stat.entries, true)}
+      rows={rowsOf(stat.entries, 'games')}
     />
   );
 };
@@ -115,7 +118,7 @@ export const TopPublishersSlide: React.FC<SlideProps> = ({ stat }) => {
     <CountdownList
       eyebrow="Who put it on the table"
       headline={topNHeadline(stat.entries, 'publishers')}
-      rows={rowsOf(stat.entries, true)}
+      rows={rowsOf(stat.entries, 'games')}
     />
   );
 };

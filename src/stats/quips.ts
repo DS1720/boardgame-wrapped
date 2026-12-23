@@ -405,7 +405,7 @@ export const quipFor = (slideId: SlideId, stats: WrappedStats | null): string | 
         lead is described and the narrow one is named. "Just ahead of" is only
         ever said below 2x, where it is true.
       */
-      if (first.plays >= second.plays * 2) return `${first.name} had a very good year at your table.`;
+      if (first.games >= second.games * 2) return `${first.name} had a very good year at your table.`;
       return `${first.name}, just ahead of ${second.name}.`;
     }
 

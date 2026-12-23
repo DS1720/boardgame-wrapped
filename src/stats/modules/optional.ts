@@ -492,13 +492,13 @@ export const topThemes = (ctx: StatContext): Stat | null =>
   creditStat(ctx, { id: 'topThemes', field: 'themes', minGames: 1 });
 
 export const topPublishers = (ctx: StatContext): Stat | null =>
-  creditStat(ctx, { id: 'topPublishers', field: 'publishers', minGames: MIN_CREDIT_GAMES });
+  creditStat(ctx, { id: 'topPublishers', field: 'publishers', minGames: MIN_CREDIT_GAMES, rankBy: 'games' });
 
 export const topDesigners = (ctx: StatContext): Stat | null =>
-  creditStat(ctx, { id: 'topDesigners', field: 'designers', minGames: MIN_CREDIT_GAMES });
+  creditStat(ctx, { id: 'topDesigners', field: 'designers', minGames: MIN_CREDIT_GAMES, rankBy: 'games' });
 
 export const topArtists = (ctx: StatContext): Stat | null =>
-  creditStat(ctx, { id: 'topArtists', field: 'artists', minGames: MIN_CREDIT_GAMES });
+  creditStat(ctx, { id: 'topArtists', field: 'artists', minGames: MIN_CREDIT_GAMES, rankBy: 'games' });
 
 /*
   The two hero slides. Same shape as the most-played slide — a claim and the

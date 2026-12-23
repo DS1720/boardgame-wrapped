@@ -142,6 +142,7 @@ export interface CreditStatOptions {
   field: CreditField;
   /** 1 means no filter. See `MIN_CREDIT_GAMES`. */
   minGames: number;
+  rankBy?: 'plays' | 'games';
 }
 
 /** What one pass over the player's plays produces, before any slide shapes it. */
@@ -202,8 +203,29 @@ const tallyCredits = (ctx: StatContext, field: CreditField): CreditTally | null 
 };
 
 /** The eligible credits, in the order they will be shown. */
-const rankEligible = (tally: CreditTally, minGames: number): Tallied[] => {
+const rankEligible = (
+  tally: CreditTally,
+  minGames: number,
+  rankBy: 'plays' | 'games' = 'plays',
+): Tallied[] => {
   const eligible = [...tally.accumulators.values()].filter((acc) => acc.games.size >= minGames);
+
+  if (rankBy === 'games') {
+    return eligible
+      .sort(
+        (a, b) =>
+          b.games.size - a.games.size ||
+          b.plays - a.plays ||
+          a.firstSeen - b.firstSeen ||
+          a.name.localeCompare(b.name),
+      )
+      .map((acc) => ({
+        key: acc.name,
+        label: acc.name,
+        count: acc.games.size,
+        firstSeen: acc.firstSeen,
+      }));
+  }
 
   // `rank` is the house tie-break: higher count, then earliest first
   // appearance, then alphabetical. Never left to Map insertion order.
@@ -228,12 +250,12 @@ const rankEligible = (tally: CreditTally, minGames: number): Tallied[] => {
  */
 export const creditStat = (
   ctx: StatContext,
-  { id, field, minGames }: CreditStatOptions,
+  { id, field, minGames, rankBy = 'plays' }: CreditStatOptions,
 ): Stat | null => {
   const tally = tallyCredits(ctx, field);
   if (!tally) return null;
 
-  const ranked = rankEligible(tally, minGames);
+  const ranked = rankEligible(tally, minGames, rankBy);
   if (ranked.length < MIN_CREDIT_ENTRIES) return null;
 
   // Walked in rank order so the higher row always gets first refusal on a cover.
