@@ -198,7 +198,14 @@ export type Stat =
     })
   | (StatBase & { id: 'gamesLearned'; count: number; games: GameRef[] })
   | (StatBase & { id: 'topLocation'; name: string; nights: number })
-  | (StatBase & { id: 'bestGame'; game: GameRef; ratio: number; plays: number })
+  | (StatBase & {
+      id: 'bestGame';
+      game: GameRef;
+      ratio: number;
+      plays: number;
+      /** All qualifying games tied at the highest rounded win percentage, in rank order. */
+      tied?: Array<{ game: GameRef; ratio: number; plays: number }>;
+    })
   | (StatBase & { id: 'worstGame'; game: GameRef; ratio: number; plays: number })
   | (StatBase & { id: 'longestWinStreak'; length: number })
   | (StatBase & { id: 'busiestDay'; day: string; plays: number })

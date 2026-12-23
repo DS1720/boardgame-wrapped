@@ -44,8 +44,12 @@ const describe = (stat: WrappedStats['stats'][number]): string => {
       return `${stat.count}: ${stat.games.map((g) => g.name).join(', ')}`;
     case 'topLocation':
       return `${stat.name} — ${stat.nights} nights`;
-    case 'bestGame':
-      return `${stat.game.name} — ${formatPercent(stat.ratio)} of ${stat.plays}`;
+    case 'bestGame': {
+      const games = stat.tied ?? [{ game: stat.game, ratio: stat.ratio, plays: stat.plays }];
+      return games
+        .map((g) => `${g.game.name} — ${formatPercent(g.ratio)} of ${g.plays}`)
+        .join(' · ');
+    }
     case 'worstGame':
       return `${stat.game.name} — ${formatPercent(stat.ratio)} of ${stat.plays}`;
     case 'longestWinStreak':

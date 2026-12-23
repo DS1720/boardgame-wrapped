@@ -206,4 +206,67 @@ describe('determinism', () => {
     // Ana's Cascadia and Pandemic plays carry no score but must still count.
     expect(pick(1, 'totalPlays')!.plays).toBe(5);
   });
+
+  it('picks the most-played game among those tied at the highest win percentage', () => {
+    const raw = smallExport();
+    raw.games = [game(1, 'Short Streak'), game(2, 'Longer Streak')];
+    raw.plays = [
+      // Game 1: 13/17 = 76.47% -> 76%
+      ...Array.from({ length: 17 }, (_, i) =>
+        play(`2026-01-${String(i + 1).padStart(2, '0')} 20:00:00`, 1, [
+          score(1, { winner: i < 13 }),
+          score(2, { winner: i >= 13 }),
+        ]),
+      ),
+      // Game 2: 19/25 = 76.00% -> 76%, with more plays than Game 1
+      ...Array.from({ length: 25 }, (_, i) =>
+        play(`2026-02-${String(i + 1).padStart(2, '0')} 20:00:00`, 2, [
+          score(1, { winner: i < 19 }),
+          score(2, { winner: i >= 19 }),
+        ]),
+      ),
+    ];
+
+    const stat = buildWrappedStats(buildDataset(raw), 1, range2026, ['bestGame']).stats.find(
+      (s) => s.id === 'bestGame',
+    );
+    expect(stat?.id).toBe('bestGame');
+    if (stat?.id !== 'bestGame') return;
+    expect(stat.game.name).toBe('Longer Streak');
+    expect(stat.plays).toBe(25);
+    expect(stat.tied?.map((g) => ({ name: g.game.name, plays: g.plays }))).toEqual([
+      { name: 'Longer Streak', plays: 25 },
+      { name: 'Short Streak', plays: 17 },
+    ]);
+  });
+
+  it('breaks bestGame ties on percentage and plays by higher play time', () => {
+    const raw = smallExport();
+    raw.games = [
+      game(1, 'Quick Filler', { minPlayTime: 15, maxPlayTime: 15 }),
+      game(2, 'Heavy Euro', { minPlayTime: 90, maxPlayTime: 120 }),
+    ];
+    raw.plays = [
+      ...Array.from({ length: 4 }, (_, i) =>
+        play(`2026-01-0${i + 1} 20:00:00`, 1, [
+          score(1, { winner: true }),
+          score(2, { winner: false }),
+        ]),
+      ),
+      ...Array.from({ length: 4 }, (_, i) =>
+        play(`2026-02-0${i + 1} 20:00:00`, 2, [
+          score(1, { winner: true }),
+          score(2, { winner: false }),
+        ]),
+      ),
+    ];
+
+    const stat = buildWrappedStats(buildDataset(raw), 1, range2026, ['bestGame']).stats.find(
+      (s) => s.id === 'bestGame',
+    );
+    expect(stat?.id).toBe('bestGame');
+    if (stat?.id !== 'bestGame') return;
+    expect(stat.game.name).toBe('Heavy Euro');
+    expect(stat.tied?.map((g) => g.game.name)).toEqual(['Heavy Euro', 'Quick Filler']);
+  });
 });

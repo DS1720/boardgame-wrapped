@@ -11,6 +11,7 @@ interface GameRate {
   gameId: number;
   plays: number;
   wins: number;
+  minutes: number;
   firstSeen: number;
   name: string;
 }
@@ -23,28 +24,55 @@ const gameRates = (ctx: StatContext): GameRate[] => {
     if (!me) continue;
     const acc =
       map.get(play.gameId) ??
-      { gameId: play.gameId, plays: 0, wins: 0, firstSeen: play.date.getTime(), name: play.gameName };
+      {
+        gameId: play.gameId,
+        plays: 0,
+        wins: 0,
+        minutes: 0,
+        firstSeen: play.date.getTime(),
+        name: play.gameName,
+      };
     acc.plays += 1;
     if (me.won) acc.wins += 1;
+    acc.minutes += play.estimatedMinutes ?? 0;
     acc.firstSeen = Math.min(acc.firstSeen, play.date.getTime());
     map.set(play.gameId, acc);
   }
   return [...map.values()].filter((g) => g.plays >= MIN_PLAYS_FOR_RATE);
 };
 
+const pct = (g: GameRate) => Math.round((g.wins / g.plays) * 100);
+
 export const bestGame = (ctx: StatContext): Stat | null => {
   const rates = gameRates(ctx).filter((g) => g.wins > 0);
   if (rates.length === 0) return null;
   rates.sort(
     (a, b) =>
-      b.wins / b.plays - a.wins / a.plays ||
+      pct(b) - pct(a) ||
       b.plays - a.plays ||
+      b.minutes - a.minutes ||
+      b.wins / b.plays - a.wins / a.plays ||
       a.firstSeen - b.firstSeen ||
       a.name.localeCompare(b.name),
   );
   const top = rates[0];
+  const topPct = pct(top);
+  const tied = rates
+    .filter((g) => pct(g) === topPct)
+    .map((g) => ({
+      game: gameRefOf(ctx.playerPlays.find((p) => p.gameId === g.gameId)!),
+      ratio: g.wins / g.plays,
+      plays: g.plays,
+    }));
   const play = ctx.playerPlays.find((p) => p.gameId === top.gameId)!;
-  return { id: 'bestGame', core: false, game: gameRefOf(play), ratio: top.wins / top.plays, plays: top.plays };
+  return {
+    id: 'bestGame',
+    core: false,
+    game: gameRefOf(play),
+    ratio: top.wins / top.plays,
+    plays: top.plays,
+    ...(tied.length > 1 ? { tied } : {}),
+  };
 };
 
 export const worstGame = (ctx: StatContext): Stat | null => {
