@@ -4,6 +4,7 @@ import type { BggIndex } from '@/shared/bgg';
 
 export type PlayerNameResolver = (playerId: number, actual: string) => string;
 export type PlayTimeResolver = (gameId: number, estimatedMinutes: number | null) => number | null;
+export type LocationNameResolver = (locationId: number | null, actual: string) => string;
 
 export interface StatContext {
   playerId: number;
@@ -36,14 +37,21 @@ export const buildContext = (
   bgg: BggIndex = new Map(),
   displayNameOf: PlayerNameResolver = (_id, actual) => actual,
   playTimeOf?: PlayTimeResolver,
+  locationNameOf?: LocationNameResolver,
 ): StatContext => {
   const rawAllPlays = playsInRange(dataset.plays, range);
-  const allPlays = playTimeOf
-    ? rawAllPlays.map((p) => {
-        const nextMinutes = playTimeOf(p.gameId, p.estimatedMinutes);
-        return nextMinutes === p.estimatedMinutes ? p : { ...p, estimatedMinutes: nextMinutes };
-      })
-    : rawAllPlays;
+  const allPlays =
+    playTimeOf || locationNameOf
+      ? rawAllPlays.map((p) => {
+          const nextMinutes = playTimeOf ? playTimeOf(p.gameId, p.estimatedMinutes) : p.estimatedMinutes;
+          const nextLocation =
+            locationNameOf && p.locationName
+              ? locationNameOf(p.locationId, p.locationName)
+              : p.locationName;
+          if (nextMinutes === p.estimatedMinutes && nextLocation === p.locationName) return p;
+          return { ...p, estimatedMinutes: nextMinutes, locationName: nextLocation };
+        })
+      : rawAllPlays;
   const playerPlays = allPlays.filter((p) =>
     p.participants.some((x) => x.playerId === playerId),
   );

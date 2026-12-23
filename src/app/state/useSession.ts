@@ -11,6 +11,7 @@ import {
 } from '@/video/timeline';
 import { parsePlayerNames, type PlayerNameOverrides } from './playerNames';
 import { parseGamePlayTimes, type GamePlayTimeOverrides } from './gamePlayTimes';
+import { parseLocationNames, type LocationNameOverrides } from './locationNames';
 
 /**
  * Everything the app should still know after a reload.
@@ -70,6 +71,7 @@ export interface Session {
    */
   playerNames: PlayerNameOverrides;
   gamePlayTimes: GamePlayTimeOverrides;
+  locationNames: LocationNameOverrides;
   trackId: string | null;
   boxArtMode: boolean;
 }
@@ -86,6 +88,7 @@ export const defaultSession = (): Session => ({
   lengthMultiplier: DEFAULT_LENGTH_MULTIPLIER,
   playerNames: {},
   gamePlayTimes: {},
+  locationNames: {},
   trackId: null,
   boxArtMode: false,
 });
@@ -139,6 +142,7 @@ export const parseSession = (raw: unknown): Session => {
     lengthMultiplier: parseLengthMultiplier(value.lengthMultiplier),
     playerNames: parsePlayerNames(value.playerNames),
     gamePlayTimes: parseGamePlayTimes(value.gamePlayTimes),
+    locationNames: parseLocationNames(value.locationNames),
     trackId: typeof value.trackId === 'string' ? value.trackId : null,
     boxArtMode: typeof value.boxArtMode === 'boolean' ? value.boxArtMode : false,
   };

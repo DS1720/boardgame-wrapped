@@ -5,6 +5,7 @@ import { BggPrefetch } from './components/BggPrefetch';
 import { BoxArtPrefetch } from './components/BoxArtPrefetch';
 import { DropZone } from './components/DropZone';
 import { GameTimesPanel } from './components/GameTimesPanel';
+import { PlacesPanel } from './components/PlacesPanel';
 import { PlayerPicker } from './components/PlayerPicker';
 import { Preview } from './components/Preview';
 import { RenderPanel } from './components/RenderPanel';
@@ -17,6 +18,7 @@ import { useBggIndex } from './state/useBggIndex';
 import { useSession } from './state/useSession';
 import { displayNameFor, setPlayerName } from './state/playerNames';
 import { playTimeFor, setGamePlayTime } from './state/gamePlayTimes';
+import { locationNameFor, setLocationName } from './state/locationNames';
 import { useAppFonts, useThemeSelection } from './state/useThemeSelection';
 import { allTimeRange, playersInPlays, playsInRange } from '@/ingest/select';
 import { buildWrappedStats, MODULES } from '@/stats/index';
@@ -67,6 +69,7 @@ export const App: React.FC = () => {
   const lengthMultiplier = session.lengthMultiplier;
   const playerNames = session.playerNames;
   const gamePlayTimes = session.gamePlayTimes;
+  const locationNames = session.locationNames;
 
   // The stored range is two ISO days; a DateRange needs real Dates.
   const range: DateRange | null = useMemo(() => {
@@ -102,6 +105,12 @@ export const App: React.FC = () => {
     (id: number, minutes: number | null) =>
       patch({ gamePlayTimes: setGamePlayTime(gamePlayTimes, id, minutes) }),
     [patch, gamePlayTimes],
+  );
+
+  const renameLocation = useCallback(
+    (id: number, name: string) =>
+      patch({ locationNames: setLocationName(locationNames, id, name) }),
+    [patch, locationNames],
   );
 
   const activeRange = useMemo(() => {
@@ -143,10 +152,11 @@ export const App: React.FC = () => {
         // lets slides that name other players use their aliases too.
         displayNameOf: (id, actual) => displayNameFor(playerNames, id, actual),
         playTimeOf: (id, estimated) => playTimeFor(gamePlayTimes, id, estimated),
+        locationNameOf: (id, actual) => locationNameFor(locationNames, id, actual),
         bgg,
       },
     );
-  }, [dataset, namedRange, playerId, playerNames, gamePlayTimes, bgg]);
+  }, [dataset, namedRange, playerId, playerNames, gamePlayTimes, locationNames, bgg]);
 
   const cut = useMemo(() => buildCut(slides), [slides]);
 
@@ -308,6 +318,12 @@ export const App: React.FC = () => {
             onChange={updateGamePlayTime}
           />
 
+          <PlacesPanel
+            dataset={dataset}
+            overrides={locationNames}
+            onRename={renameLocation}
+          />
+
           <AudioPicker
             videoDurationInFrames={timeline.durationInFrames}
             fps={VIDEO.fps}
@@ -346,6 +362,7 @@ export const App: React.FC = () => {
             players={players}
             names={playerNames}
             gamePlayTimes={gamePlayTimes}
+            locationNames={locationNames}
             range={activeRange}
             theme={themeSelection.theme}
             track={track}

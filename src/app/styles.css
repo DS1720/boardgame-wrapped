@@ -1589,3 +1589,25 @@ button.icon:hover:not(:disabled) {
   border-color: var(--ink-muted);
   color: var(--ink);
 }
+
+
+.place-rename {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--surface-lift);
+  border-radius: 6px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 8px;
+}
+
+.place-rename::placeholder {
+  color: var(--ink-muted);
+  opacity: 0.7;
+}
+
+.place-rename:hover {
+  border-color: var(--ink-muted);
+}

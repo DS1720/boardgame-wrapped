@@ -28,7 +28,7 @@ import {
   TimePlayedSlide,
   WorstGameSlide,
 } from './OptionalSlides';
-import { TopFiveByTimeSlide, TopFiveSlide } from './TopFive';
+import { TopFiveByTimeSlide, TopFiveSlide, TopLocationsSlide } from './TopFive';
 import {
   TopArtistsSlide,
   TopDesignersSlide,
@@ -59,6 +59,7 @@ export const SLIDE_COMPONENTS: Record<TimelineSlideId, React.FC<SlideProps>> = {
   nemesis: NemesisSlide,
   gamesLearned: GamesLearnedSlide,
   topLocation: TopLocationSlide,
+  topLocations: TopLocationsSlide,
   outro: OutroSlide,
 
   // Off by default, on when the UI asks for them.

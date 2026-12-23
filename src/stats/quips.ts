@@ -197,6 +197,23 @@ export const quipFor = (slideId: SlideId, stats: WrappedStats | null): string | 
       return 'You could find the coasters blindfolded.';
     }
 
+    case 'topLocations': {
+      const locs = find(stats, 'topLocations');
+      if (!locs || locs.locations.length === 0) return null;
+      if (locs.locations.length === 1) {
+        return locs.locations[0].nights >= 5 ? 'One table held the whole year.' : null;
+      }
+      if (locs.locations[0].nights >= locs.locations[1].nights * 2) {
+        return 'One table saw more than twice as many nights as the next.';
+      }
+      if (total && total.nights > 0) {
+        const sum = locs.locations.reduce((acc, l) => acc + l.nights, 0);
+        const share = Math.min(100, Math.round((sum / total.nights) * 100));
+        return `${locs.locations.length} spots — ${share}% of your game nights.`;
+      }
+      return null;
+    }
+
     /*
       The one slide that always gets a line.
 

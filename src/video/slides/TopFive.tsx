@@ -292,3 +292,31 @@ export const TopFiveByTimeSlide: React.FC<SlideProps> = ({ stat }) => {
     />
   );
 };
+
+const splitLocationName = (raw: string): { name: string; detail?: string } => {
+  const m = raw.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+  if (!m) return { name: raw };
+  const name = m[1].trim();
+  const detail = m[2].trim();
+  return name && detail ? { name, detail } : { name: raw };
+};
+
+export const TopLocationsSlide: React.FC<SlideProps> = ({ stat }) => {
+  if (stat?.id !== 'topLocations') return null;
+  return (
+    <CountdownList
+      eyebrow="Where you played"
+      headline={`Top ${stat.locations.length} ${stat.locations.length === 1 ? 'location' : 'locations'}`}
+      rows={stat.locations.map((loc) => {
+        const { name, detail } = splitLocationName(loc.name);
+        return {
+          key: loc.name,
+          gameId: null,
+          name,
+          value: `${formatNumber(loc.nights)} ${loc.nights === 1 ? 'night' : 'nights'}`,
+          ...(detail ? { detail } : {}),
+        };
+      })}
+    />
+  );
+};

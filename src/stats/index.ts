@@ -1,6 +1,12 @@
 import type { Dataset, DateRange } from '@/shared/types';
 import type { BggIndex } from '@/shared/bgg';
-import { buildContext, type PlayerNameResolver, type PlayTimeResolver, type StatContext } from './context';
+import {
+  buildContext,
+  type LocationNameResolver,
+  type PlayerNameResolver,
+  type PlayTimeResolver,
+  type StatContext,
+} from './context';
 import type { SlideId, Stat, WrappedStats } from './types';
 import * as core from './modules/core';
 import * as optional from './modules/optional';
@@ -23,6 +29,7 @@ export interface BuildWrappedStatsOptions {
    */
   displayNameOf?: PlayerNameResolver | null;
   playTimeOf?: PlayTimeResolver | null;
+  locationNameOf?: LocationNameResolver | null;
   bgg?: BggIndex | null;
 }
 
@@ -65,6 +72,7 @@ export const MODULES: Array<{ id: SlideId; run: StatModule; core: boolean }> = [
   { id: 'busiestDay', run: optional.busiestDay, core: true },
   { id: 'nightOwl', run: optional.nightOwl, core: true },
   { id: 'topLocation', run: core.topLocation, core: true },
+  { id: 'topLocations', run: core.topLocations, core: true },
   { id: 'topPublishers', run: optional.topPublishers, core: false },
   // The plays slide already draws a count of nights, and a second slide
   // counting them is opt-in.
@@ -112,6 +120,7 @@ export const buildWrappedStats = (
     bgg ?? new Map(),
     displayNameOf,
     options?.playTimeOf ?? undefined,
+    options?.locationNameOf ?? undefined,
   );
   const on = new Set(enabled);
 

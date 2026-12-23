@@ -44,6 +44,8 @@ const describe = (stat: WrappedStats['stats'][number]): string => {
       return `${stat.count}: ${stat.games.map((g) => g.name).join(', ')}`;
     case 'topLocation':
       return `${stat.name} — ${stat.nights} nights`;
+    case 'topLocations':
+      return stat.locations.map((l) => `${l.name} (${l.nights})`).join(' · ');
     case 'bestGame': {
       const games = [
         ...(stat.tied ?? [

@@ -288,7 +288,7 @@ export const gamesLearned = (ctx: StatContext): Stat | null => {
   return { id: 'gamesLearned', core: true, count: games.length, games };
 };
 
-export const topLocation = (ctx: StatContext): Stat | null => {
+const rankLocations = (ctx: StatContext): Array<[string, number]> => {
   // Counted in nights, not plays — six games at one table is one evening there.
   const nights = new Map<string, Set<string>>();
   const firstSeen = new Map<string, number>();
@@ -302,13 +302,28 @@ export const topLocation = (ctx: StatContext): Stat | null => {
       Math.min(firstSeen.get(play.locationName) ?? Infinity, play.date.getTime()),
     );
   }
-  if (nights.size === 0) return null;
+  return [...nights.entries()]
+    .sort(
+      (a, b) =>
+        b[1].size - a[1].size ||
+        (firstSeen.get(a[0]) ?? 0) - (firstSeen.get(b[0]) ?? 0) ||
+        a[0].localeCompare(b[0]),
+    )
+    .map(([name, set]) => [name, set.size]);
+};
 
-  const ranked = [...nights.entries()].sort(
-    (a, b) =>
-      b[1].size - a[1].size ||
-      (firstSeen.get(a[0]) ?? 0) - (firstSeen.get(b[0]) ?? 0) ||
-      a[0].localeCompare(b[0]),
-  );
-  return { id: 'topLocation', core: true, name: ranked[0][0], nights: ranked[0][1].size };
+export const topLocation = (ctx: StatContext): Stat | null => {
+  const ranked = rankLocations(ctx);
+  if (ranked.length === 0) return null;
+  return { id: 'topLocation', core: true, name: ranked[0][0], nights: ranked[0][1] };
+};
+
+export const topLocations = (ctx: StatContext): Stat | null => {
+  const ranked = rankLocations(ctx);
+  if (ranked.length === 0) return null;
+  return {
+    id: 'topLocations',
+    core: true,
+    locations: ranked.slice(0, 5).map(([name, nights]) => ({ name, nights })),
+  };
 };

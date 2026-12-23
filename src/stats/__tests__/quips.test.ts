@@ -52,6 +52,29 @@ describe('quipFor', () => {
     expect(quipFor('totalPlays', busy)).toMatch(/a week\. Every week\./);
   });
 
+  it('adds a quip below topLocations based on nights share or dominance', () => {
+    const line = quipFor('topLocations', stats);
+    expect(line).toBe('2 spots — 100% of your game nights.');
+
+    const dominant: WrappedStats = {
+      ...stats,
+      stats: stats.stats.map((s) =>
+        s.id === 'topLocations'
+          ? {
+              ...s,
+              locations: [
+                { name: 'Home', nights: 20 },
+                { name: 'Club', nights: 5 },
+              ],
+            }
+          : s,
+      ) as WrappedStats['stats'],
+    };
+    expect(quipFor('topLocations', dominant)).toBe(
+      'One table saw more than twice as many nights as the next.',
+    );
+  });
+
   // The fixture's games carry no stated length, so it produces no timePlayed
   // stat at all. The trilogy line is a threshold, so it gets one built by hand.
   const withMinutes = (minutes: number): WrappedStats => ({

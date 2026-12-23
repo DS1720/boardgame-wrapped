@@ -107,6 +107,12 @@ describe('core stats on a hand-checked fixture', () => {
     const s = pick(1, 'topLocation')!;
     expect(s.name).toBe('Kitchen table');
     expect(s.nights).toBe(2);
+
+    const list = pick(1, 'topLocations')!;
+    expect(list.locations).toEqual([
+      { name: 'Kitchen table', nights: 2 },
+      { name: 'Club', nights: 2 },
+    ]);
   });
 });
 
@@ -317,6 +323,24 @@ describe('determinism', () => {
     expect(best.tied?.map((g) => ({ name: g.game.name, minutes: g.minutes }))).toEqual([
       { name: 'Alpha', minutes: 300 },
       { name: 'Beta', minutes: 60 },
+    ]);
+  });
+
+  it('applies locationNameOf overrides to topLocation and topLocations', () => {
+    const stats = buildWrappedStats(ds, 1, range2026, ['topLocation', 'topLocations'], {
+      locationNameOf: (id, actual) => (id === 1 ? 'Living Room' : actual),
+    }).stats;
+
+    const top = stats.find((s) => s.id === 'topLocation');
+    const list = stats.find((s) => s.id === 'topLocations');
+    expect(top?.id).toBe('topLocation');
+    expect(list?.id).toBe('topLocations');
+    if (top?.id !== 'topLocation' || list?.id !== 'topLocations') return;
+
+    expect(top.name).toBe('Living Room');
+    expect(list.locations).toEqual([
+      { name: 'Living Room', nights: 2 },
+      { name: 'Club', nights: 2 },
     ]);
   });
 });

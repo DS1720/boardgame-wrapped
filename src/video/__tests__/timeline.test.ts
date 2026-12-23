@@ -118,6 +118,14 @@ const ALL_CORE: Stat[] = [
   { id: 'nightOwl', core: true, peakHour: 20, playsAtPeak: 40, lateShare: 0.46 },
   { id: 'topLocation', core: true, name: 'Home', nights: 40 },
   {
+    id: 'topLocations',
+    core: true,
+    locations: [
+      { name: 'Home', nights: 40 },
+      { name: 'Club', nights: 12 },
+    ],
+  },
+  {
     id: 'firstAndLastPlay',
     core: true,
     first: { day: '2026-01-03', game: game(77, 'Faraway') },
@@ -163,6 +171,7 @@ describe('the default cut', () => {
       'busiestDay',
       'nightOwl',
       'topLocation',
+      'topLocations',
       'firstAndLastPlay',
       'outro',
     ]);

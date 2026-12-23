@@ -10,6 +10,7 @@ export type SlideId =
   | 'nemesis'
   | 'gamesLearned'
   | 'topLocation'
+  | 'topLocations'
   | 'bestGame'
   | 'worstGame'
   | 'longestWinStreak'
@@ -198,6 +199,7 @@ export type Stat =
     })
   | (StatBase & { id: 'gamesLearned'; count: number; games: GameRef[] })
   | (StatBase & { id: 'topLocation'; name: string; nights: number })
+  | (StatBase & { id: 'topLocations'; locations: Array<{ name: string; nights: number }> })
   | (StatBase & {
       id: 'bestGame';
       game: GameRef;

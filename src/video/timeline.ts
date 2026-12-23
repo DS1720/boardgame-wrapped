@@ -49,6 +49,7 @@ export const DEFAULT_CUT: TimelineSlideId[] = [
   'busiestDay',
   'nightOwl',
   'topLocation',
+  'topLocations',
   'firstAndLastPlay',
   'outro',
 ];
@@ -76,6 +77,7 @@ export const SLIDE_LABELS: Record<TimelineSlideId, string> = {
   nemesis: 'Nemesis',
   gamesLearned: 'Games learned',
   topLocation: 'Top location',
+  topLocations: 'Top 5 locations',
   outro: 'Outro',
   longestWinStreak: 'Longest win streak',
   bestGame: 'Best game',
@@ -353,6 +355,7 @@ export const LINKED_PAIRS: ReadonlyArray<readonly [TimelineSlideId, TimelineSlid
   // no context and the list is a slide with no answer.
   ['topTheme', 'topThemes'],
   ['topMechanic', 'topMechanics'],
+  ['topLocation', 'topLocations'],
 ];
 
 export const leadInFor = (
@@ -420,6 +423,7 @@ export const SLIDE_BARS: Record<TimelineSlideId, number> = {
   nemesis: 2,
   gamesLearned: 2,
   topLocation: 2,
+  topLocations: 2,
   // The outro is the screenshot. It has to sit on screen long enough to take one.
   outro: 4,
   bestGame: 2,
