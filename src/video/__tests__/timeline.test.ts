@@ -214,8 +214,6 @@ describe('the default cut', () => {
   */
   const OPTIONAL_CREDIT_SLIDES = [
     'topThemes',
-    'topMechanic',
-    'topMechanics',
     'topDesigners',
     'topArtists',
     'topPublishers',
@@ -248,9 +246,20 @@ describe('the default cut', () => {
       video from games to people. Artists and publishers follow it and start
       cold.
     */
-    const CREDIT_SLIDES = ['topTheme', ...OPTIONAL_CREDIT_SLIDES] as const;
+    const CREDIT_SLIDES = [
+      'topTheme',
+      'topMechanic',
+      'topMechanics',
+      ...OPTIONAL_CREDIT_SLIDES,
+    ] as const;
     const withLine = CREDIT_SLIDES.filter((id) => leadInFor(id) !== null);
-    expect(withLine).toEqual(['topTheme', 'topThemes', 'topMechanic', 'topMechanics', 'topDesigners']);
+    expect(withLine).toEqual([
+      'topTheme',
+      'topMechanic',
+      'topMechanics',
+      'topThemes',
+      'topDesigners',
+    ]);
   });
 
   it('says a linked pair’s introduction once, not twice', () => {
@@ -677,12 +686,12 @@ describe('the most-played slide takes the losing record as its cue', () => {
   it('is the line the default cut actually reaches', () => {
     const cut = DEFAULT_CUT;
     expect(cut[cut.indexOf('distinctGames') - 1]).toBe('topFiveByTime');
-    expect(cut[cut.indexOf('topGame') - 1]).toBe('distinctGames');
+    expect(cut[cut.indexOf('topGame') - 1]).toBe('gamesLearned');
     expect(leadInFor('distinctGames', 'topFiveByTime')).toBe(
       'That time covered a lot of ground…',
     );
-    expect(leadInFor('topGame', 'distinctGames')).toBe(
-      'And out of all of them, one came back most…',
+    expect(leadInFor('topGame', 'gamesLearned')).toBe(
+      'One game more than any other…',
     );
   });
 });
