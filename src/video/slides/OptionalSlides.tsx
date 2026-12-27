@@ -15,6 +15,7 @@ import {
   StreakChain,
 } from './details';
 import { boxArtFor, useBoxArtManifest } from '../useBoxArt';
+import { QUIP_LIFT } from './Quip';
 import {
   Caption,
   DisplayNumber,
@@ -523,9 +524,26 @@ export const FirstAndLastPlaySlide: React.FC<SlideProps> = ({ stat }) => {
   const months = monthOf(stat.last.day) - monthOf(stat.first.day) + 1;
 
   return (
-    <SafeArea>
-      <Stack gap={22}>
-        {row('Started the year with', stat.first, BEAT.first, 'left')}
+    <>
+      <AbsoluteFill
+        style={{
+          justifyContent: 'flex-start',
+          alignItems: 'flex-start',
+          padding: VIDEO.safeMargin,
+          paddingTop: VIDEO.safeMargin + QUIP_LIFT,
+          pointerEvents: 'none',
+        }}
+      >
+        <Reveal delay={BEAT.first}>
+          <Stack gap={6}>
+            <Eyebrow>Bookends of the year</Eyebrow>
+            <Headline maxLines={1}>First box to last</Headline>
+          </Stack>
+        </Reveal>
+      </AbsoluteFill>
+      <SafeArea justify="center" ignoreQuipSpace>
+        <Stack gap={22}>
+          {row('Started the year with', stat.first, BEAT.first, 'left')}
         {/*
           The calendar sits between the two, because what it draws is the gap
           between them. It tears exactly the months the range covers — a year
@@ -578,6 +596,7 @@ export const FirstAndLastPlaySlide: React.FC<SlideProps> = ({ stat }) => {
         {row('Ended it with', stat.last, BEAT.third + 6, 'right')}
       </Stack>
     </SafeArea>
+    </>
   );
 };
 

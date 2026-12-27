@@ -42,7 +42,8 @@ export const SafeArea: React.FC<{
   children: React.ReactNode;
   justify?: React.CSSProperties['justifyContent'];
   align?: React.CSSProperties['alignItems'];
-}> = ({ children, justify = 'flex-end', align = 'flex-start' }) => {
+  ignoreQuipSpace?: boolean;
+}> = ({ children, justify = 'flex-end', align = 'flex-start', ignoreQuipSpace = false }) => {
   /*
     Content sits at the *bottom* of what is left once the aside's band is taken
     out, not in the middle of it.
@@ -54,7 +55,8 @@ export const SafeArea: React.FC<{
     space it needs. The band below is still reserved, so nothing has moved any
     closer to the aside than it was.
   */
-  const reserved = useQuipSpace();
+  const quipSpace = useQuipSpace();
+  const reserved = ignoreQuipSpace ? 0 : quipSpace;
   return (
     <AbsoluteFill
       data-safe-area
