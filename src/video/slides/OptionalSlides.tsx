@@ -156,7 +156,7 @@ export const GroupShareSlide: React.FC<SlideProps> = ({ stat }) => {
   const marks = useThemeMark();
   if (stat?.id !== 'groupShare') return null;
   return (
-    <SafeArea>
+    <SafeArea justify="center">
       <Stack gap={28}>
         <SignaturePlate delay={BEAT.first}>
           <StatBlock
