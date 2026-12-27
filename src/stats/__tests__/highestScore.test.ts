@@ -114,6 +114,19 @@ describe('highestScore', () => {
     expect(stat.day).toBe('2026-01-05');
   });
 
+  it('uses all-time plays rather than only the selected timeframe', () => {
+    const stat = run(
+      build(GAMES, [
+        play('2025-11-10 20:00:00', 2, [score(ME, { score: 500, winner: true })]),
+        play('2026-02-05 20:00:00', 1, [score(ME, { score: 120, winner: true })]),
+      ]),
+    )!;
+
+    expect(stat.score).toBe(500);
+    expect(stat.game.name).toBe('La Cosa Nostra');
+    expect(stat.day).toBe('2025-11-10');
+  });
+
   it('is null when nothing was scored', () => {
     expect(
       run(build(GAMES, [play('2026-01-05 20:00:00', 1, [score(ME, { winner: true })])])),

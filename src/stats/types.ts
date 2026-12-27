@@ -160,7 +160,7 @@ export type Stat =
       game: GameRef;
       /** The record score itself. */
       score: number;
-      /** Plays of this game in range — why this game was the one chosen. */
+      /** This player's all-time plays of the game — why it was chosen. */
       plays: number;
       /** How many *other* games they also hold the record in. */
       otherRecords: number;

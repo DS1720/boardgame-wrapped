@@ -165,9 +165,10 @@ export const groupShare = (ctx: StatContext): Stat | null => {
 /**
  * A game this player holds the record in.
  *
- * "Record" means the best score of anyone who played that game inside the
- * range — not the player's own personal best, which is what `highestScore`
- * reports. Two guard rails make it a claim worth putting on screen:
+ * "Record" means the best score of anyone in the full dataset — not only
+ * scores inside the selected range, and not the player's own personal best,
+ * which is what `highestScore` reports. Three guard rails make it a claim
+ * worth putting on screen:
  *
  * - **At least two people must have scored in the game.** Otherwise it is not a
  *   record, it is the only score, and a player who once played something alone
@@ -180,10 +181,10 @@ export const groupShare = (ctx: StatContext): Stat | null => {
  *   Nekojima is cooperative, and three players each held Poetry for
  *   Neanderthals at 27 because they were on the same winning team.
  *
- * When they hold several, the one they have played most is the one shown —
- * a record in a game played twenty times says more than one in a game played
- * twice — and the rest are counted alongside it. Ties break by `rank`'s rule:
- * more plays, then earlier first appearance, then alphabetical.
+ * When they hold several, the one they have played most in the full dataset is
+ * the one shown — a record in a game played twenty times says more than one in
+ * a game played twice — and the rest are counted alongside it. Ties break by
+ * `rank`'s rule: more plays, then earlier first appearance, then alphabetical.
  */
 const MIN_CONTENDERS = 2;
 
@@ -199,10 +200,11 @@ export const gameRecord = (ctx: StatContext): Stat | null => {
   }
 
   const boards = new Map<number, Board>();
+  const allTimePlays = ctx.dataset.plays;
 
-  // Every play in range, not just this player's: a record is a fact about the
-  // whole table, and someone else may hold it.
-  for (const play of ctx.allPlays) {
+  // All plays in the export, not just the selected range or this player: a
+  // record is a fact about the full table, and someone else may hold it.
+  for (const play of allTimePlays) {
     if (play.cooperative || play.usesTeams) continue;
 
     let board = boards.get(play.gameId);
@@ -237,9 +239,10 @@ export const gameRecord = (ctx: StatContext): Stat | null => {
     }
   }
 
-  // Plays are counted from this player's own list, so a game the group played
-  // without them does not inflate the figure that picks the winner.
-  for (const play of ctx.playerPlays) {
+  // Count this player's own all-time plays to choose between the records they
+  // hold; games the group played without them do not inflate the count.
+  for (const play of allTimePlays) {
+    if (!selfOf(play, ctx.playerId)) continue;
     const board = boards.get(play.gameId);
     if (board) board.myPlays += 1;
   }
@@ -302,7 +305,7 @@ export const highestScore = (ctx: StatContext): Stat | null => {
   let bestWon: Candidate | null = null;
   let bestAny: Candidate | null = null;
 
-  for (const play of ctx.playerPlays) {
+  for (const play of ctx.dataset.plays) {
     const me = selfOf(play, ctx.playerId);
     if (!me || me.score === null) continue;
 
