@@ -34,20 +34,22 @@ export const DEFAULT_CUT: TimelineSlideId[] = [
   'timePlayed',
   'topFiveByTime',
   'distinctGames',
-  'topGame',
-  'topFive',
   'topTheme',
   'winRate',
   'longestWinStreak',
+  'gamesLearned',
+  'topGame',
+  'topFive',
   'bestGame',
   'worstGame',
+  'topMechanic',
+  'topMechanics',
+  'highestScore',
   'coPlayerCount',
   'topCoPlayer',
-  'nemesis',
-  'gamesLearned',
   'gameRecord',
+  'nemesis',
   'busiestDay',
-  'nightOwl',
   'topLocation',
   'topLocations',
   'firstAndLastPlay',
@@ -408,7 +410,7 @@ export const SLIDE_BARS: Record<TimelineSlideId, number> = {
   timePlayed: 2,
   // Two, matching the other countdown while keeping the time section brisk.
   topFiveByTime: 2,
-  distinctGames: 2,
+  distinctGames: 1,
   // Two. At one it had a lead-in line ahead of it and the top five right
   // behind, which was argument enough that landing a cover and a number was
   // all it had to do — but one bar is two seconds, and the cover is the
@@ -423,7 +425,7 @@ export const SLIDE_BARS: Record<TimelineSlideId, number> = {
   nemesis: 2,
   gamesLearned: 2,
   topLocation: 2,
-  topLocations: 2,
+  topLocations: 3,
   // The outro is the screenshot. It has to sit on screen long enough to take one.
   outro: 4,
   bestGame: 2,
@@ -431,7 +433,7 @@ export const SLIDE_BARS: Record<TimelineSlideId, number> = {
   longestWinStreak: 2,
   busiestDay: 2,
   coPlayerCount: 2,
-  firstAndLastPlay: 2,
+  firstAndLastPlay: 3,
   gameRecord: 2,
   nightOwl: 2,
   // The one module not in the default cut; it keeps a length here so adding it
@@ -440,7 +442,7 @@ export const SLIDE_BARS: Record<TimelineSlideId, number> = {
   highestScore: 2,
   // The five credit lists, each the same length as the other countdowns.
   topThemes: 2,
-  topMechanics: 2,
+  topMechanics: 3,
   // The two hero credit slides. Two, like the most-played slide they are built
   // from — the covers stagger in over the first second and a half, so the extra
   // bar was spent holding a finished card rather than filling it.
