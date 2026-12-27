@@ -7,6 +7,7 @@ import { superlativeFor } from '@/stats/superlative';
 import { withAlpha } from '@/theme/color';
 import { useFont, useTheme, useTypeScale } from '@/theme/ThemeContext';
 import { BoxArt, BoxArtHero } from '../BoxArt';
+import { BOX_ART } from '../config';
 import { CountUp, Float, Reveal, Stagger } from '../motion';
 import { SignaturePlate, TallyMarks } from '../signature';
 import { ChipStacks, DealtHand, HeadToHead, PinDrop } from './details';
@@ -158,9 +159,15 @@ export const TotalPlaysSlide: React.FC<SlideProps> = ({ stat }) => {
 
 export const DistinctGamesSlide: React.FC<SlideProps> = ({ stat }) => {
   const manifest = useBoxArtManifest();
+  const { color } = useTheme();
+  const utilityFont = useFont('utility');
+  const { body } = useTypeScale();
   if (stat?.id !== 'distinctGames') return null;
 
-  const shown = stat.games.slice(0, 6);
+  const maxThumbs = 18;
+  const overflow = stat.count > maxThumbs;
+  const shown = stat.games.slice(0, overflow ? maxThumbs - 1 : maxThumbs);
+  const missing = stat.count - shown.length;
 
   return (
     <SafeArea justify="center">
@@ -174,7 +181,14 @@ export const DistinctGamesSlide: React.FC<SlideProps> = ({ stat }) => {
           />
         </SignaturePlate>
         {shown.length > 0 ? (
-          <div style={{ display: 'flex', gap: 14, width: '100%', justifyContent: 'space-between' }}>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(6, 1fr)',
+              gap: 14,
+              width: '100%',
+            }}
+          >
             <Stagger delay={BEAT.third} distance={24}>
               {shown.map((game) => (
                 <BoxArt
@@ -185,6 +199,27 @@ export const DistinctGamesSlide: React.FC<SlideProps> = ({ stat }) => {
                   height={128}
                 />
               ))}
+              {overflow ? (
+                <div
+                  key="more"
+                  style={{
+                    width: 128,
+                    height: 128,
+                    borderRadius: BOX_ART.radius,
+                    background: withAlpha(color.ink, 0.08),
+                    border: `1px solid ${withAlpha(color.ink, 0.16)}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    ...utilityFont,
+                    fontSize: body * 0.7,
+                    color: color.accent,
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
+                  {formatNumber(missing)}+
+                </div>
+              ) : null}
             </Stagger>
           </div>
         ) : null}
@@ -439,7 +474,7 @@ export const GamesLearnedSlide: React.FC<SlideProps> = ({ stat }) => {
   const { body } = useTypeScale();
   if (stat?.id !== 'gamesLearned') return null;
 
-  const shown = stat.games.slice(0, 6);
+  const shown = stat.games.slice(0, 18);
 
   return (
     <SafeArea>
