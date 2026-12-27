@@ -5,6 +5,7 @@ import { useFont, useTheme, useTypeScale } from '@/theme/ThemeContext';
 import { BoxArt } from '../BoxArt';
 import { boxArtFor, useBoxArtManifest } from '../useBoxArt';
 import { Eyebrow, Headline, SafeArea, Stack } from './layout';
+import { useQuipSpace } from './Quip';
 import type { SlideProps } from './Slides';
 
 /**
@@ -107,11 +108,13 @@ export const CountdownList: React.FC<{
   const displayFont = useFont('display');
   const utilityFont = useFont('utility');
   const { body, caption, headline } = useTypeScale();
+  const hasQuip = useQuipSpace() > 0;
+  const effectiveJustify = justify ?? (hasQuip ? 'flex-end' : 'center');
 
   const games = rows.slice(0, ROWS);
 
   return (
-    <SafeArea {...(justify ? { justify } : {})}>
+    <SafeArea justify={effectiveJustify}>
       <Stack gap={24}>
         <Stack gap={6}>
           <Eyebrow>{eyebrow}</Eyebrow>
