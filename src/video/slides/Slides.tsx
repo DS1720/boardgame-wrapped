@@ -474,7 +474,7 @@ export const GamesLearnedSlide: React.FC<SlideProps> = ({ stat }) => {
   const { body } = useTypeScale();
   if (stat?.id !== 'gamesLearned') return null;
 
-  const shown = stat.games.slice(0, 18);
+  const shown = stat.games.slice(0, 6);
 
   return (
     <SafeArea>
