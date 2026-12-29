@@ -193,7 +193,7 @@ export const quipFor = (slideId: SlideId, stats: WrappedStats | null): string | 
 
     case 'topLocation': {
       const loc = find(stats, 'topLocation');
-      if (!loc || loc.nights < 5) return null;
+      if (!loc || loc.nights < 5) return 'The beginning of a beautiful tradition.';
       return 'You could find the coasters blindfolded.';
     }
 
