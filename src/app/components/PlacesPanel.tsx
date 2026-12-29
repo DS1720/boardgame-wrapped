@@ -30,7 +30,7 @@ export const PlacesPanel: React.FC<Props> = ({ dataset, overrides, onRename }) =
     <section className="panel">
       <h2>Places</h2>
       <p className="panel-note">
-        The video says these names. Type a different one to use it instead.
+        The video says these names. Type a different one to use it instead. Things in brackets are shown as secondary text.
       </p>
       {places.length === 0 ? (
         <p className="empty">No places found in this export.</p>

@@ -549,7 +549,7 @@ export const TopLocationSlide: React.FC<SlideProps> = ({ stat }) => {
           <Eyebrow>Where you played most</Eyebrow>
         </Reveal>
         <Reveal delay={BEAT.second}>
-          <Headline>{stat.name}</Headline>
+          <Headline>{stat.name.replace(/\s*\(.*?\)\s*/g, '')}</Headline>
         </Reveal>
         <Reveal delay={BEAT.third}>
           <Caption accent>
