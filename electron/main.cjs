@@ -227,7 +227,10 @@ const createWindow = (port) => {
     },
   });
 
-  window.once('ready-to-show', () => window.show());
+  window.once('ready-to-show', () => {
+    window.show();
+    signalUpdateHelperReady();
+  });
   window.loadURL(`http://127.0.0.1:${port}/`);
 
   // Anything that is not this app opens in the real browser rather than in a
@@ -296,8 +299,66 @@ const setUpdateStatus = (patch) => {
   // is how a screen ends up describing something that stopped happening.
   const step = 'step' in patch ? patch.step : patch.phase ? null : updateStatus.step;
   updateStatus = { ...updateStatus, ...patch, step };
+  if (updateStatus.phase === 'installing' || updateStatus.phase === 'error') {
+    writeUpdateHelperState(updateStatus);
+  }
   if (window && !window.isDestroyed()) {
     window.webContents.send('bgw:update', updateStatus);
+  }
+};
+
+const updateHelperStatePath = () => path.join(app.getPath('userData'), 'update-helper-state.json');
+
+const writeUpdateHelperState = (status) => {
+  try {
+    fs.writeFileSync(updateHelperStatePath(), JSON.stringify(status), 'utf8');
+  } catch (err) {
+    console.warn('[update] could not update progress window:', err?.message ?? err);
+  }
+};
+
+const signalUpdateHelperReady = () => {
+  try {
+    fs.writeFileSync(updateHelperStatePath(), JSON.stringify({ phase: 'complete' }), 'utf8');
+  } catch (err) {
+    console.warn('[update] could not close progress window:', err?.message ?? err);
+  }
+};
+
+const waitForFile = async (file, timeoutMs) => {
+  const until = Date.now() + timeoutMs;
+  while (Date.now() < until) {
+    if (fs.existsSync(file)) return true;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  return fs.existsSync(file);
+};
+
+const startUpdateHelper = async () => {
+  const dataDir = app.getPath('userData');
+  const statePath = updateHelperStatePath();
+  const readyPath = path.join(dataDir, 'update-helper-ready');
+  const helperPath = path.join(dataDir, 'update-helper.ps1');
+  const sourcePath = path.join(ROOT, 'electron', 'update-helper.ps1');
+  const powershell = path.join(
+    process.env.SystemRoot || 'C:\\Windows',
+    'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe',
+  );
+
+  fs.copyFileSync(sourcePath, helperPath);
+  fs.rmSync(readyPath, { force: true });
+  writeUpdateHelperState({ ...updateStatus, phase: 'installing', step: 'launching' });
+  const helper = spawn(powershell, [
+    '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden',
+    '-File', helperPath, '-StatePath', statePath, '-ReadyPath', readyPath,
+  ], { detached: true, stdio: 'ignore', windowsHide: true });
+  helper.unref();
+  const started = await new Promise((resolve) => {
+    helper.once('spawn', () => resolve(true));
+    helper.once('error', () => resolve(false));
+  });
+  if (!started || !(await waitForFile(readyPath, 4000))) {
+    throw new Error('The update progress window could not be opened.');
   }
 };
 
@@ -446,6 +507,7 @@ ipcMain.handle('bgw:install-update', async () => {
   setUpdateStatus({ phase: 'installing', step: 'launching' });
 
   try {
+    await startUpdateHelper();
     // Silent, because this installer is the assisted kind: run with its own UI
     // it would ask where to install and wait to be clicked through, which is
     // not what "Restart and update" promised. isForceRunAfter is what brings
