@@ -45,7 +45,7 @@ import {
   type BggProgress,
   type BggSummary,
 } from './bgg';
-import { parseBarOverrides, parseLengthMultiplier } from '../src/video/timeline';
+import { parseBarOverrides, parseLengthMultiplier, parseSlideTextOverrides } from '../src/video/timeline';
 import { defaultOutDir, getOutDir, isCustomOutDir, setOutDir, SettingsError } from './settings';
 import type { RawGame } from '../src/shared/types';
 
@@ -403,6 +403,7 @@ app.post('/render', (req, res) => {
     // Validated here rather than trusted: a fractional or negative length would
     // put every cut after it off the beat, and this arrives over HTTP.
     bars: parseBarOverrides(body.bars),
+    textBefore: parseSlideTextOverrides(body.textBefore),
     lengthMultiplier: parseLengthMultiplier(body.lengthMultiplier),
   };
 

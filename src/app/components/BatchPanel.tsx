@@ -6,7 +6,7 @@ import { buildWrappedStats, MODULES, THIN_PLAY_THRESHOLD } from '@/stats/index';
 import type { BggIndex } from '@/shared/bgg';
 import { themeForPlayer } from '@/theme/generate';
 import type { Theme } from '@/theme/types';
-import type { SlideBarOverrides, TimelineSlideId } from '@/video/timeline';
+import type { SlideBarOverrides, SlideTextOverrides, TimelineSlideId } from '@/video/timeline';
 import { displayNameFor, isRenamed, overrideFor, type PlayerNameOverrides } from '../state/playerNames';
 import { playTimeFor, type GamePlayTimeOverrides } from '../state/gamePlayTimes';
 import { locationNameFor, type LocationNameOverrides } from '../state/locationNames';
@@ -67,6 +67,7 @@ interface Props {
   track: Track | null;
   cut: TimelineSlideId[];
   bars: SlideBarOverrides;
+  textBefore: SlideTextOverrides;
   lengthMultiplier: number;
   /** Names typed by hand in the player picker. Sparse. */
   names: PlayerNameOverrides;
@@ -87,6 +88,7 @@ export const BatchPanel: React.FC<Props> = ({
   track,
   cut,
   bars,
+  textBefore,
   lengthMultiplier,
   names,
   gamePlayTimes,
@@ -156,6 +158,7 @@ export const BatchPanel: React.FC<Props> = ({
         // item in a batch gets the same ones the preview is running.
         bars,
         lengthMultiplier,
+        textBefore,
       }));
 
       const res = await fetch(`${API}/batch`, {

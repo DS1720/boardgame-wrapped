@@ -22,6 +22,7 @@ import {
   planTimeline,
   slideIndexAt,
   type SlideBarOverrides,
+  type SlideTextOverrides,
   type Timeline,
   type TimelineSlideId,
 } from './timeline';
@@ -44,6 +45,7 @@ export interface WrappedProps {
   bars?: SlideBarOverrides | null;
   /** Global multiplier applied after each slide's bar value is resolved. */
   lengthMultiplier?: number | null;
+  textBefore?: SlideTextOverrides | null;
 }
 
 /**
@@ -224,6 +226,7 @@ export const Wrapped: React.FC<WrappedProps> = ({
   cut = null,
   bars = null,
   lengthMultiplier = null,
+  textBefore = null,
 }) => {
   const base = theme ?? DEFAULT_THEME;
   const manifest = useBoxArtManifest();
@@ -241,6 +244,7 @@ export const Wrapped: React.FC<WrappedProps> = ({
     ...(cut ? { cut } : {}),
     ...(bars ? { bars } : {}),
     ...(lengthMultiplier ? { lengthMultiplier } : {}),
+    ...(textBefore ? { textBefore } : {}),
   });
 
   return (

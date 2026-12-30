@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import type { SlideId, WrappedStats } from '@/stats/types';
 import { CORE_SLIDES } from '@/stats/index';
 import {
@@ -13,6 +13,7 @@ import {
   unitsOf,
   type SlideBarOverrides,
   type TimelineSlideId,
+  type SlideTextOverrides,
 } from '@/video/timeline';
 
 /**
@@ -49,6 +50,9 @@ interface Props {
   playing?: TimelineSlideId | null;
   /** Lengths chosen by hand. Absent ids are at their default. */
   bars: SlideBarOverrides;
+  textBefore: SlideTextOverrides;
+  defaultTexts: Partial<Record<TimelineSlideId, string>>;
+  onTextBefore: (id: TimelineSlideId, text: string | null) => void;
   /** Set one slide's length in bars, or null to put it back to the default. */
   onBars: (id: TimelineSlideId, value: number | null) => void;
   onReset: () => void;
@@ -64,6 +68,61 @@ interface Props {
 const LINKED_TO = new Map(
   LINKED_PAIRS.map(([first, second]) => [first as SlideId, second as SlideId]),
 );
+
+const TextBeforeEditor: React.FC<{
+  id: TimelineSlideId;
+  label: string;
+  textBefore: SlideTextOverrides;
+  defaults: Partial<Record<TimelineSlideId, string>>;
+  onChange: (id: TimelineSlideId, text: string | null) => void;
+}> = ({ id, label, textBefore, defaults, onChange }) => {
+  const [editing, setEditing] = useState(false);
+  const hasOverride = Object.prototype.hasOwnProperty.call(textBefore, id);
+  const value = hasOverride ? textBefore[id] ?? '' : defaults[id] ?? '';
+  const visible = Boolean(value.trim()) || editing;
+
+  return (
+    <li className={`slide-text-slot${visible ? ' has-text' : ''}`}>
+      {visible ? (
+        <div className="slide-text-card" draggable onDragStart={(event) => { event.preventDefault(); event.stopPropagation(); }}>
+          <input
+            type="text"
+            aria-label={`Text before ${label}`}
+            maxLength={500}
+            value={value}
+            placeholder="Write text before this slide"
+            onChange={(event) => onChange(id, event.target.value)}
+            onBlur={() => setEditing(false)}
+          />
+          <button
+            className="link slide-text-reset"
+            onClick={() => { onChange(id, null); setEditing(false); }}
+            disabled={!hasOverride}
+          >
+            Reset
+          </button>
+          <button
+            className="link slide-text-delete"
+            onClick={() => { onChange(id, ''); setEditing(false); }}
+            aria-label={`Delete text before ${label}`}
+            title="Delete this text field"
+          >
+            Delete
+          </button>
+        </div>
+      ) : (
+        <button
+          className="slide-text-add"
+          aria-label={`Add text before ${label}`}
+          title={`Add text before ${label}`}
+          onClick={() => setEditing(true)}
+        >
+          +
+        </button>
+      )}
+    </li>
+  );
+};
 
 /**
  * How long one slide runs, in bars.
@@ -136,6 +195,9 @@ export const SlidePicker: React.FC<Props> = ({
   onReorder,
   playing = null,
   bars,
+  textBefore,
+  defaultTexts,
+  onTextBefore,
   onBars,
   onReset,
   onAll,
@@ -179,6 +241,7 @@ export const SlidePicker: React.FC<Props> = ({
         {/* The bookends are not part of the selection and never move, but they
             are slides with a length like any other — and the outro is the one
             people most often want longer, because it is the screenshot. */}
+        <TextBeforeEditor id="intro" label="Intro" textBefore={textBefore} defaults={defaultTexts} onChange={onTextBefore} />
         <li className={`slide-fixed${playing === 'intro' ? ' is-playing' : ''}`}>
           <span className="slide-index">1</span>
           <span className="slide-name">Intro</span>
@@ -203,8 +266,9 @@ export const SlidePicker: React.FC<Props> = ({
             .join(' ');
 
           return (
+            <Fragment key={id}>
+            <TextBeforeEditor id={id} label={SLIDE_LABELS[id]} textBefore={textBefore} defaults={defaultTexts} onChange={onTextBefore} />
             <li
-              key={id}
               className={classes}
               draggable
               onDragStart={(event) => {
@@ -285,9 +349,11 @@ export const SlidePicker: React.FC<Props> = ({
 
               <BarStepper id={id} label={SLIDE_LABELS[id]} bars={bars} onBars={onBars} />
             </li>
+            </Fragment>
           );
         })}
 
+        <TextBeforeEditor id="outro" label="Outro" textBefore={textBefore} defaults={defaultTexts} onChange={onTextBefore} />
         <li className={`slide-fixed${playing === 'outro' ? ' is-playing' : ''}`}>
           <span className="slide-index">{inCut.length + 2}</span>
           <span className="slide-name">Outro</span>
@@ -303,7 +369,9 @@ export const SlidePicker: React.FC<Props> = ({
             {outOfCut.map((id) => {
               const has = available.has(id);
               return (
-                <li key={id}>
+                <Fragment key={id}>
+                <TextBeforeEditor id={id} label={SLIDE_LABELS[id]} textBefore={textBefore} defaults={defaultTexts} onChange={onTextBefore} />
+                <li>
                   <button
                     className="slide-add"
                     onClick={() => onToggle(id, true)}
@@ -317,6 +385,7 @@ export const SlidePicker: React.FC<Props> = ({
                     + {SLIDE_LABELS[id]}
                   </button>
                 </li>
+                </Fragment>
               );
             })}
           </ul>

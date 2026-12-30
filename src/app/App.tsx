@@ -28,6 +28,7 @@ import type { DateRange } from '@/shared/types';
 import { VIDEO } from '@/video/config';
 import {
   arrangementOf,
+  ALL_SLIDES,
   buildCut,
   clampBars,
   clampLengthMultiplier,
@@ -37,6 +38,7 @@ import {
   moveSlideTo,
   planTimeline,
   SLIDE_BARS,
+  type SlideTextOverrides,
 } from '@/video/timeline';
 import { makeRange } from '@/ingest/select';
 
@@ -66,6 +68,7 @@ export const App: React.FC = () => {
   const playerId = session.playerId;
   const slides = session.slides;
   const bars = session.bars;
+  const textBefore = session.textBefore;
   const lengthMultiplier = session.lengthMultiplier;
   const playerNames = session.playerNames;
   const gamePlayTimes = session.gamePlayTimes;
@@ -162,9 +165,12 @@ export const App: React.FC = () => {
 
   // The audio picker needs the video's length to work out looping.
   const timeline = useMemo(
-    () => planTimeline(stats, { bpm: track?.bpm, cut, bars, lengthMultiplier }),
-    [stats, track?.bpm, cut, bars, lengthMultiplier],
+    () => planTimeline(stats, { bpm: track?.bpm, cut, bars, lengthMultiplier, textBefore }),
+    [stats, track?.bpm, cut, bars, lengthMultiplier, textBefore],
   );
+  const defaultTexts = useMemo(() => Object.fromEntries(
+    planTimeline(stats, { bpm: track?.bpm, cut: ALL_SLIDES }).slides.map((slide) => [slide.id, slide.leadIn ?? '']),
+  ), [stats, track?.bpm]);
 
   // Every edit is made against the arrangement as it will play, not against
   // the raw stored list — the two differ wherever a linked pair was pulled
@@ -207,6 +213,14 @@ export const App: React.FC = () => {
     },
     [bars, patch],
   );
+
+  const setSlideText = useCallback((id: TimelineSlideId, text: string | null) => {
+    const next: SlideTextOverrides = { ...textBefore };
+    const defaultText = defaultTexts[id] ?? '';
+    if (text === null || text.trim() === defaultText.trim()) delete next[id];
+    else next[id] = text;
+    patch({ textBefore: next });
+  }, [defaultTexts, patch, textBefore]);
 
   // Which slide the preview is on, so the list can mark it. Session state, not
   // saved state — it belongs to the playhead, not to the arrangement.
@@ -307,8 +321,11 @@ export const App: React.FC = () => {
             onReorder={dropSlide}
             playing={playing}
             bars={bars}
+            textBefore={textBefore}
+            defaultTexts={defaultTexts}
+            onTextBefore={setSlideText}
             onBars={setSlideBars}
-            onReset={() => patch({ slides: defaultSlideSelection(), bars: {} })}
+            onReset={() => patch({ slides: defaultSlideSelection(), bars: {}, textBefore: {} })}
             onAll={allAvailable}
           />
 
@@ -353,6 +370,7 @@ export const App: React.FC = () => {
             track={track}
             cut={cut}
             bars={bars}
+            textBefore={textBefore}
             lengthMultiplier={lengthMultiplier}
             durationInFrames={timeline.durationInFrames}
           />
@@ -368,6 +386,7 @@ export const App: React.FC = () => {
             track={track}
             cut={cut}
             bars={bars}
+            textBefore={textBefore}
             lengthMultiplier={lengthMultiplier}
             bgg={bgg}
           />
@@ -385,6 +404,7 @@ export const App: React.FC = () => {
           boxArtMode={themeSelection.boxArtMode}
           cut={cut}
           bars={bars}
+          textBefore={textBefore}
           lengthMultiplier={lengthMultiplier}
           playerName={playerName}
           onSlideChange={setPlaying}

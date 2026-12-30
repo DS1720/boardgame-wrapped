@@ -43,6 +43,7 @@ export const RemotionRoot: React.FC = () => (
           ...((props as WrappedProps).lengthMultiplier
             ? { lengthMultiplier: (props as WrappedProps).lengthMultiplier! }
             : {}),
+          ...((props as WrappedProps).textBefore ? { textBefore: (props as WrappedProps).textBefore! } : {}),
         }).durationInFrames,
       })}
     />

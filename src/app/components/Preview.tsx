@@ -8,6 +8,7 @@ import {
   planTimeline,
   slideAt,
   type SlideBarOverrides,
+  type SlideTextOverrides,
   type TimelineSlideId,
 } from '@/video/timeline';
 import { Wrapped } from '@/video/Wrapped';
@@ -33,6 +34,7 @@ interface Props {
   bars: SlideBarOverrides;
   /** Global multiplier applied in the timeline only. */
   lengthMultiplier: number;
+  textBefore: SlideTextOverrides;
   playerName: string | null;
   /**
    * Called when the slide under the playhead changes.
@@ -52,6 +54,7 @@ export const Preview: React.FC<Props> = ({
   cut,
   bars,
   lengthMultiplier,
+  textBefore,
   playerName,
   onSlideChange,
 }) => {
@@ -59,13 +62,13 @@ export const Preview: React.FC<Props> = ({
   // A fresh object identity on every render restarts the Player, which would
   // throw away the scrub position on every keystroke elsewhere in the UI.
   const inputProps = useMemo(
-    () => ({ stats, theme, track, boxArtMode, cut, bars, lengthMultiplier }),
-    [stats, theme, track, boxArtMode, cut, bars, lengthMultiplier],
+    () => ({ stats, theme, track, boxArtMode, cut, bars, lengthMultiplier, textBefore }),
+    [stats, theme, track, boxArtMode, cut, bars, lengthMultiplier, textBefore],
   );
 
   const timeline = useMemo(
-    () => planTimeline(stats, { bpm: track?.bpm, cut, bars, lengthMultiplier }),
-    [stats, track?.bpm, cut, bars, lengthMultiplier],
+    () => planTimeline(stats, { bpm: track?.bpm, cut, bars, lengthMultiplier, textBefore }),
+    [stats, track?.bpm, cut, bars, lengthMultiplier, textBefore],
   );
 
   const seconds = timeline.durationInFrames / VIDEO.fps;

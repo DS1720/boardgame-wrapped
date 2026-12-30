@@ -7,7 +7,9 @@ import {
   insertSlide,
   parseLengthMultiplier,
   parseBarOverrides,
+  parseSlideTextOverrides,
   type SlideBarOverrides,
+  type SlideTextOverrides,
 } from '@/video/timeline';
 import { parsePlayerNames, type PlayerNameOverrides } from './playerNames';
 import { parseGamePlayTimes, type GamePlayTimeOverrides } from './gamePlayTimes';
@@ -61,6 +63,8 @@ export interface Session {
    * reach nobody who had ever opened the app.
    */
   bars: SlideBarOverrides;
+  /** Custom or cleared text before each slide. */
+  textBefore: SlideTextOverrides;
   /** Multiplies all planned slide lengths without changing per-slide values. */
   lengthMultiplier: number;
   /**
@@ -85,6 +89,7 @@ export const defaultSession = (): Session => ({
   rangeName: null,
   slides: [...DEFAULT_SLIDE_IDS],
   bars: {},
+  textBefore: {},
   lengthMultiplier: DEFAULT_LENGTH_MULTIPLIER,
   playerNames: {},
   gamePlayTimes: {},
@@ -95,6 +100,7 @@ export const defaultSession = (): Session => ({
 
 const isIsoDay = (value: unknown): value is string =>
   typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
 
 /**
  * Validate a stored session before trusting it.
@@ -139,6 +145,7 @@ export const parseSession = (raw: unknown): Session => {
     // Shared with the render route, so a length is validated the same way
     // whether it came from storage or from an HTTP body.
     bars: parseBarOverrides(value.bars),
+    textBefore: parseSlideTextOverrides(value.textBefore),
     lengthMultiplier: parseLengthMultiplier(value.lengthMultiplier),
     playerNames: parsePlayerNames(value.playerNames),
     gamePlayTimes: parseGamePlayTimes(value.gamePlayTimes),

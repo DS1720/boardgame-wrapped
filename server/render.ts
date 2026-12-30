@@ -25,7 +25,7 @@ import { slugify } from '../src/shared/format';
 import type { Track } from '../src/shared/audio';
 import type { WrappedStats } from '../src/stats/types';
 import type { Theme } from '../src/theme/types';
-import type { SlideBarOverrides, TimelineSlideId } from '../src/video/timeline';
+import type { SlideBarOverrides, SlideTextOverrides, TimelineSlideId } from '../src/video/timeline';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(here, '..');
@@ -81,6 +81,7 @@ export interface RenderInput {
    * different length from the preview it was started from.
    */
   bars?: SlideBarOverrides | null;
+  textBefore?: SlideTextOverrides | null;
   /** Global multiplier for planned slide lengths. */
   lengthMultiplier?: number | null;
 }
@@ -205,6 +206,7 @@ export const startRender = (input: RenderInput): RenderJob => {
     track: input.track,
     cut: input.slides,
     bars: input.bars ?? null,
+    textBefore: input.textBefore ?? null,
     lengthMultiplier: input.lengthMultiplier ?? null,
   };
 

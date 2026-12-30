@@ -3,7 +3,7 @@ import type { Track } from '@/shared/audio';
 import type { WrappedStats } from '@/stats/types';
 import type { Theme } from '@/theme/types';
 import { VIDEO } from '@/video/config';
-import type { SlideBarOverrides, TimelineSlideId } from '@/video/timeline';
+import type { SlideBarOverrides, SlideTextOverrides, TimelineSlideId } from '@/video/timeline';
 // Imported for the `window.bgw` declaration as much as for `shell()`: the
 // folder picker is absent in a browser and the panel checks before offering it.
 import { shell } from '../shell';
@@ -65,6 +65,7 @@ interface Props {
   track: Track | null;
   cut: TimelineSlideId[];
   bars: SlideBarOverrides;
+  textBefore: SlideTextOverrides;
   lengthMultiplier: number;
   durationInFrames: number;
 }
@@ -75,6 +76,7 @@ export const RenderPanel: React.FC<Props> = ({
   track,
   cut,
   bars,
+  textBefore,
   lengthMultiplier,
   durationInFrames,
 }) => {
@@ -129,7 +131,7 @@ export const RenderPanel: React.FC<Props> = ({
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         // Exactly what the preview is running.
-        body: JSON.stringify({ stats, theme, track, slides: cut, bars, lengthMultiplier }),
+        body: JSON.stringify({ stats, theme, track, slides: cut, bars, textBefore, lengthMultiplier }),
       });
       if (!res.ok) {
         throw new Error(((await res.json()) as { error?: string }).error ?? `HTTP ${res.status}`);

@@ -392,6 +392,19 @@ export const leadInFor = (
   return LEAD_INS[id] ?? null;
 };
 
+/** Custom text shown before a slide. Empty strings intentionally suppress it. */
+export type SlideTextOverrides = Partial<Record<TimelineSlideId, string>>;
+
+export const parseSlideTextOverrides = (raw: unknown): SlideTextOverrides => {
+  if (!raw || typeof raw !== 'object') return {};
+  const known = new Set<string>(ALL_SLIDES);
+  const result: SlideTextOverrides = {};
+  for (const [id, text] of Object.entries(raw as Record<string, unknown>)) {
+    if (known.has(id) && typeof text === 'string') result[id as TimelineSlideId] = text.slice(0, 500);
+  }
+  return result;
+};
+
 /**
  * How long each slide runs, in **whole bars**.
  *
@@ -595,6 +608,8 @@ export interface PlanOptions {
    * changes the picker values; it only changes the planned timeline.
    */
   lengthMultiplier?: number;
+  /** Per-slide text shown before the slide. Missing entries use built in text. */
+  textBefore?: SlideTextOverrides;
 }
 
 /** A composition still needs a positive duration when there is nothing to show. */
@@ -648,6 +663,7 @@ export const planTimeline = (
     cut = DEFAULT_CUT,
     bars = {},
     lengthMultiplier = DEFAULT_LENGTH_MULTIPLIER,
+    textBefore = {},
   }: PlanOptions = {},
 ): Timeline => {
   if (!stats) {
@@ -669,8 +685,13 @@ export const planTimeline = (
     const stat = isBookend ? null : byId.get(id as SlideId);
     if (!isBookend && !stat) continue;
 
-    const leadIn = leadInFor(id, previous);
-    barCursor += multipliedSlideBars(id, previous, bars, lengthMultiplier);
+    const defaultLeadIn = leadInFor(id, previous);
+    const leadIn = Object.prototype.hasOwnProperty.call(textBefore, id)
+      ? textBefore[id]?.trim() || null
+      : defaultLeadIn;
+    const contentBars = multipliedSlideBars(id, previous, bars, lengthMultiplier) -
+      (defaultLeadIn ? LEAD_IN_BARS : 0) + (leadIn ? LEAD_IN_BARS : 0);
+    barCursor += contentBars;
     // Each boundary is rounded from its absolute bar position, never
     // accumulated from rounded durations. At 128 BPM a bar is 56.25 frames;
     // rounding every slide to 56 would lose a quarter frame per slide and put
